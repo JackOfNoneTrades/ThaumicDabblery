@@ -1454,3 +1454,46 @@ Evidence: `/tmp/td-brazier-investigation/build.log`, `/tmp/td-spinning-brazier-t
 `/tmp/td-spinning-brazier-tests/{gtnh,curse,gtnh-addons,curse-addons,network-gtnh,network-curse,network-gtnh-addons,network-curse-addons}/result.log`,
 `/tmp/td-spinning-brazier-tests/remote-*/{result.log,screenshots/witchery-spinning-nei.png,screenshots/witchery-brazier-book.png}`,
 and `/tmp/td-spinning-brazier-absent/servers.log`.
+
+
+# Cycling recipe pages verification, 2026-11-04
+
+Production artifact: `thaumicdabblery-9a435ac-snapshot-master+9a435ac0b7-dirty.jar`,
+SHA-256 `79f29d55db4106f9f95596786da2d9b2b14171c5c6dbe27ef10d1579493c331d`. `spotlessCheck build` passed.
+Runtime: obfuscated Forge 1.7.10-10.13.4.1614, Java 8, Thaumcraft 4.2.3.5, UniMixins 0.3.1, GTNHLib 0.11.52.
+The CurseForge stack used CurseForge's own MineTweaker 3.1.0 (`CraftTweaker-1.7.10-3.1.0-legacy.jar`), not GTNH CraftTweaker.
+
+| Stack | Addons | Dedicated server | Integrated client | Remote server / client |
+| --- | --- | --- | --- | --- |
+| GTNH CraftTweaker 3.4.8 + ModTweaker 0.14.0 | none | 400 passed | 844 passed | 400 / 444 passed |
+| GTNH CraftTweaker 3.4.8 + ModTweaker 0.14.0 | TC4Tweaks 1.5.47, Salis 1.1.71-GTNH, Horizons 1.8.24 | 403 passed | 847 passed | 403 / 444 passed |
+| CurseForge MineTweaker 3.1.0 + ModTweaker2 0.9.6 | none | 400 passed | 844 passed | 400 / 444 passed |
+| CurseForge MineTweaker 3.1.0 + ModTweaker2 0.9.6 | TC4Tweaks 1.5.47, Salis v2.10.0 | 403 passed | 847 passed | 403 / 444 passed |
+| GTNH CraftTweaker 3.4.8 + ModTweaker2 0.9.6 | none | 400 passed | not run | not run |
+
+Integrated-client totals include the server suite on the integrated server. Remote clients had empty script
+directories and built every page from synchronized scripts. A server with neither MineTweaker nor ModTweaker
+started normally (`TD_CYCLING_ABSENT_PASS`). No run logged a probe failure or mixin injection error; the only
+errors were the known JOML module-info and Forge version-check diagnostics and intentional validation errors.
+
+Findings during testing: GTNH CraftTweaker 3.4.8 adds crafting recipes only after every script has run, so
+crafting pages could not see recipes from the same script when selected immediately. Pages are now inserted
+in place and filled from the final recipe lists after scripts finish. GTNH CraftTweaker also applies batched
+removals before batched additions, so removal tests use pre-existing recipes. MineTweaker recipe functions and
+transformers still produce drawable vanilla recipe classes; only `|`/`<*>` ingredients make undrawable ones.
+Salis Arcana registers an order-independent Primal Charm recipe class the book cannot draw; it is skipped with
+a warning, which the addon runs assert.
+
+The server suite compares pages with an independent selection oracle and covers all four page types and array
+classes, output order, wildcard metadata, exact NBT, duplicates, unmatched and undrawable recipes, invalid calls
+without mutation, page calls before recipes, later removals, page order, reload stability, exact undo, null pages,
+`clearPages`, `refreshResearchRecipe`, moves, removal, replacement research and demo removal. Link lookups cover
+exact-NBT preference over Thaumcraft's NBT-blind match, native priority, locked research and every page type.
+Clients check real-player links, then draw recording recipe subclasses on facing pages of different lengths for
+all four page types: each page drew its own index for 12 counter values, the shared counter was preserved, and
+native timing still advanced. Screenshots of the ring, mundane bauble/Balanced Shard and charm pages were
+visually reviewed.
+
+Limits: a development-environment run was not performed. Cycling-page outputs are not indexed by TC4Tweaks'
+item search, as for Thaumcraft's own array pages. Recipe matching ignores stack sizes in the output list.
+Evidence: session scratchpad `td-cycling/{srv,cli,remote}-*/result.log` and `cli-*/screenshots/cycling-*.png`.

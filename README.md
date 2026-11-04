@@ -15,6 +15,7 @@
     * Equipped item warp and runic shielding modification
     * Entity and item scanning based prerequisites for research
     * Safe research movement and removal; ordinary tab removal waits for editor moves and preserves entries moved out
+    * Cycling multi-recipe research pages for crafting, arcane, crucible and infusion recipes, like the Balanced Shard page
     * Reload-safe Thaumonomicon tab name, icon, and background overrides
     * Reload-safe Thaumonomicon tab ordering, including compatibility with TC4Tweaks
     * Focal Manipulator upgrade path customization
@@ -144,6 +145,24 @@ Layers are supplied bottom to top. Use `null` for empty cells; metadata, NBT and
 are supported. Works with GTNH and CurseForge ModTweaker, without Thaumic Horizons.
 See the [research wiki](https://github.com/JackOfNoneTrades/ThaumicDabblery/wiki/Research#mystical-construct-pages)
 and the [portal demo](tests/obfuscated/construct-pages.zs).
+
+### Cycling recipe pages
+
+Show several recipes on one page, switching once per second like Thaumcraft's Balanced Shard page:
+
+```zenscript
+// Every infusion recipe producing one of these rings, in this order.
+mods.thaumcraft.Research.addCyclingInfusionPage("MY_RESEARCH", [ringOfAer, ringOfIgnis, ringOfAqua]);
+// Every crucible recipe for the Balanced Shard.
+mods.thaumcraft.Research.addCyclingCruciblePage("MY_RESEARCH", [<Thaumcraft:ItemShard:6>]);
+```
+
+`addCyclingCraftingPage` and `addCyclingArcanePage` work the same way. Wildcard metadata matches every variant;
+listed NBT must match exactly. Recipes are collected after all scripts finish, so the page may come before its
+recipes. Book links to the outputs work, and facing pages of different lengths cycle independently.
+Works with GTNH and CurseForge ModTweaker. See the
+[research wiki](https://github.com/JackOfNoneTrades/ThaumicDabblery/wiki/Research#cycling-recipe-pages)
+and the [demo](tests/obfuscated/cycling-pages.zs).
 
 ### Custom warp events
 

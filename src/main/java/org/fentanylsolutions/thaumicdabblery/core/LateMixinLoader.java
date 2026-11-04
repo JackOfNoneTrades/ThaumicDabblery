@@ -115,10 +115,12 @@ public class LateMixinLoader implements ILateMixinLoader {
             if (loadedMods.contains("modtweaker2")) {
                 mixins.add("thaumcraft.MixinResearchCategories");
                 mixins.add("thaumcraft.MixinTileFocalManipulator");
+                mixins.add("thaumcraft.MixinCyclingRecipeLinks");
                 if (FMLLaunchHandler.side()
                     .isClient()) {
                     mixins.add("thaumcraft.MixinGuiFocalManipulator");
                     mixins.add("thaumcraft.MixinResearchEditorBrowser");
+                    mixins.add("thaumcraft.MixinCyclingRecipeIndex");
                 }
                 mixins.add("modtweaker.MixinAddPage");
                 mixins.add("modtweaker.MixinAddPrereq");

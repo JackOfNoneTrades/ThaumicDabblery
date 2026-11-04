@@ -738,6 +738,40 @@ cover both frames, the water/flower pool, and a 16-layer structure alongside liq
 six displayed vis costs. Use GTNH and CurseForge ModTweaker, with/without TC4Tweaks/Salis Arcana;
 also run a pair without Thaumic Horizons to verify this feature's independent loading.
 
+### Cycling recipe pages
+
+Compile `CyclingPageChecks` with `CyclingPageServerProbe` for a disposable dedicated server, or with
+`CyclingPageClientProbe` for a client. Install `cycling-pages.zs` as `scripts/cycling-pages.zs` (exact
+filename: the probe removes and restores it). Probes rewrite `scripts/zz-cycling-validation.zs`, reload
+scripts repeatedly and stop their instance. The Forge universal jar references Minecraft classes by
+obfuscated names, so these probes avoid Forge helpers that return Minecraft types.
+
+Require `TD_CYCLING_SERVER_PASS` / `TD_CYCLING_CLIENT_PASS`, no matching failure and no mixin injection
+errors. Intentional validation errors and warnings are captured through MineTweaker's logger and asserted.
+Cover GTNH CraftTweaker 3.4.8 + ModTweaker 0.14.0 and CurseForge MineTweaker 3.1.0 + ModTweaker2 0.9.6,
+each with and without TC4Tweaks and Salis Arcana (1.1.71-GTNH for GTNH, v2.10.0 for CurseForge).
+Salis adds an order-independent Primal Charm recipe the book cannot draw; with Salis the probe requires
+the corresponding skip warning instead of a silent fixture.
+
+The server suite compares every page with an independent recipe-selection oracle and covers all four page
+types and native array classes, listed-output order, wildcards, exact NBT, duplicates, unmatched outputs,
+undrawable recipes, invalid calls without mutation, page calls before their recipes (GTNH CraftTweaker
+adds crafting recipes after scripts finish), later removals, retained page order, reload stability, exact
+undo, null page arrays, `clearPages`, `refreshResearchRecipe`, moves, removal, replacement research and
+removing the demo. Recipe links use a constructed player with injected research: exact-NBT preference,
+native priority, locked research and fallbacks for every page type.
+
+The client probe runs that suite on its integrated server, or joins `-Dtd.cycling.server=127.0.0.1:PORT`
+with an empty scripts directory while the server runs with `-Dtd.cycling.network=true`. Use username
+`Developer` with operator rights so the client can stop the server. It checks real-player links, then
+draws recording recipe subclasses on facing pages of different lengths for every page type and verifies
+each page shows its own index while the shared counter is preserved. Screenshots `cycling-rings-0.png`,
+`cycling-rings-3.png`, `cycling-spread-4.png` and `cycling-charms-1.png` show the demo; native timing
+must still advance about once per second.
+
+For manual inspection, install only `cycling-pages.zs`. The dev copy is
+`run/client/scripts/thaumicdabblery_cycling_demo.zs`; keep both identical. Open **Cycling Demo**.
+
 ### Custom warp events
 
 Compile `WarpEventChecks` and `WarpEventServerProbe` into a disposable server probe and install

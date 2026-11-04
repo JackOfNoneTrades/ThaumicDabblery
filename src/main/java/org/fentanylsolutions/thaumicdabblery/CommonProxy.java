@@ -4,6 +4,7 @@ import net.minecraft.network.INetHandler;
 
 import org.fentanylsolutions.thaumicdabblery.compat.modtweaker.ConstructPagesZen;
 import org.fentanylsolutions.thaumicdabblery.compat.modtweaker.CreatureInfusionZen;
+import org.fentanylsolutions.thaumicdabblery.compat.modtweaker.CyclingPagesZen;
 import org.fentanylsolutions.thaumicdabblery.compat.modtweaker.FurnacePagesZen;
 import org.fentanylsolutions.thaumicdabblery.compat.modtweaker.ResearchPrerequisitesZen;
 import org.fentanylsolutions.thaumicdabblery.compat.modtweaker.ResearchTabsZen;
@@ -45,6 +46,7 @@ public class CommonProxy {
             ResearchTabsZen.register();
             FurnacePagesZen.register();
             ConstructPagesZen.register();
+            CyclingPagesZen.register();
             ResearchPrerequisitesZen.register();
             ResearchEditor.register();
             if (Loader.isModLoaded("ThaumicTinkerer"))
