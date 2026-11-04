@@ -77,7 +77,7 @@ descriptions, supply `gadomancy.aura.effect.<aspect tag>` in a language resource
 [![hub](images/badges/github.png)](https://github.com/JackOfNoneTrades/ThaumicDabblery/releases)
 [![modrinth](images/badges/modrinth.png)](https://modrinth.com/mod/thaumic-dabblery/settings/versions)
 [![curse](images/badges/curse.png)](https://www.curseforge.com/minecraft/mc-mods/thaumic-dabblery)
-[![67](images/badges/67.png)](https://67.fentanylsolutions.org/mod/thaumic-dabblery)
+[![67](images/badges/67.png)](https://67minecraft.com/mod/thaumic-dabblery)
 [![maven](images/badges/maven.png)](https://maven.fentanylsolutions.org/#/releases/org/fentanylsolutions/thaumicdabblery/ThaumicDabblery)
 ![forge](images/badges/forge.png)
 
