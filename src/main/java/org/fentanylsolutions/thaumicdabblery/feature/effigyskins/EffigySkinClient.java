@@ -8,12 +8,14 @@ import java.util.concurrent.TimeUnit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.model.ModelBiped;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.network.INetHandler;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.thaumicdabblery.Config;
 import org.lwjgl.opengl.GL11;
 
 import com.google.common.cache.Cache;
@@ -173,6 +175,30 @@ public final class EffigySkinClient {
         ModelBiped model = width > 0 && height == width ? (skin.slim ? SLIM : CLASSIC) : LEGACY;
         model.render(null, 0, 0, 0, yaw, pitch, scale);
         return true;
+    }
+
+    /** Horizons never clears ModelBase.isChild, so its effigy models draw a child's oversized head. */
+    public static void renderNative(ModelBiped model, Entity entity, float limb, float amount, float age, float yaw,
+        float pitch, float scale) {
+        if (!Config.adultEffigyProportions) {
+            model.render(entity, limb, amount, age, yaw, pitch, scale);
+            return;
+        }
+        // ModelBiped's child body transform, with the head at the body's scale. The child model buried the hat
+        // layer inside the head, and Horizons' textures leave it empty, so keep it hidden.
+        boolean child = model.isChild, hat = model.bipedHeadwear.showModel;
+        model.isChild = false;
+        model.bipedHeadwear.showModel = false;
+        GL11.glPushMatrix();
+        try {
+            GL11.glScalef(0.5F, 0.5F, 0.5F);
+            GL11.glTranslatef(0, 24 * scale, 0);
+            model.render(entity, limb, amount, age, yaw, pitch, scale);
+        } finally {
+            GL11.glPopMatrix();
+            model.isChild = child;
+            model.bipedHeadwear.showModel = hat;
+        }
     }
 
     public static final class Skin {

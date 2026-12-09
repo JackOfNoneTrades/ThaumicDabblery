@@ -1522,3 +1522,22 @@ Screenshots of both packet layouts were inspected.
 
 Evidence: session scratchpad `srv/{server,demo}-*/logs/fml-server-latest.log`, `remote-batch.log`, and
 `~/.local/share/mc-harness/instances/td-osm-*/run/client-java25/{logs,screenshots}`.
+
+## Corpse Effigy proportions, 2026-12-09
+
+Horizons builds its effigy models with `new ModelBiped()` and never clears `ModelBase.isChild`, so the vat and
+item renderers drew a child's head (1.5 times the body scale). The client option `adultEffigyProportions`
+(default true) keeps the child body transform and draws the head at the body's scale, for player skins, the
+native vat model and `ItemCorpseEffigyRender`. The native path hides the hat layer, which the child model
+buried inside the head and which Horizons' textures leave transparent.
+
+Production jar SHA-256: `29c9d8de7fe4cd6d27fbd56ccf38c71e441071addc4adc4574ead8e1ab471e1e`. `spotlessApply build` passed.
+`EffigySkinClientProbe` passed **22 checks** on McHarness bare clients (Java 25, lwjgl3ify 3.0.39,
+UniMixins 0.3.1, Thaumcraft 4.2.3.5, Thaumic Horizons 1.8.24) both without scripting mods and with CraftTweaker
+3.4.8 / GTNH ModTweaker 0.14.0. No mixin errors. The first run failed the existing proportion check because the
+transparent hat layer, drawn with alpha testing disabled, hid the native head; hiding the hat fixed it.
+`effigy-*.png` were inspected: the un-revived (mode 3) effigy keeps Horizons' texture while bound.
+Thaumic Horizons 1.9.2 has the same vat and item renderers. Server-side effigy probes were not rerun; the change is
+client rendering only.
+
+Evidence: `~/.local/share/mc-harness/instances/td-effigy-{plain,mt}/run/client-java25/effigy-*.png` and logs.

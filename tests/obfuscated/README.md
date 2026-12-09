@@ -581,7 +581,9 @@ stale identities loaded later, and reading an offline player's native saved bind
 `EffigySkinClientProbe` creates a disposable integrated world and sends binding and tile updates through
 real connections. It renders the actual vat TESR into a framebuffer using deterministic legacy and modern
 textures. Pixel checks require the original texture before revival and player skins after revival and during self-infusion, plus clothing proportions, classic/slim models,
-and native fallback. A loopback HTTP fixture exercises asynchronous texture downloads and model metadata
+and native fallback. With `adultEffigyProportions` disabled, the native vat effigy, a player skin and the
+`ItemCorpseEffigyRender` item must each grow by the child head (about 10 pixels in the vat, 6 for the item).
+A loopback HTTP fixture exercises asynchronous texture downloads and model metadata
 through the native skin loader; its domain is temporarily allowed only inside the disposable probe process.
 It also closes and reopens the world to check saved identities and login synchronization, then rebinds
 the last binder elsewhere and requires the old client vat to lose its skin through real tile updates.

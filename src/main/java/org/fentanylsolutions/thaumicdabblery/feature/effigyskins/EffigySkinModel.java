@@ -4,9 +4,10 @@ import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 
+import org.fentanylsolutions.thaumicdabblery.Config;
 import org.lwjgl.opengl.GL11;
 
-/** 64x64 skins use independent left limbs and clothing layers. Retains the stock effigy's pose and scale. */
+/** 64x64 skins use independent left limbs and clothing layers. Retains the stock effigy's pose and body scale. */
 final class EffigySkinModel extends ModelBiped {
 
     private final ModelRenderer jacket, rightSleeve, leftSleeve, rightTrouser, leftTrouser;
@@ -46,17 +47,24 @@ final class EffigySkinModel extends ModelBiped {
     @Override
     public void render(Entity entity, float limb, float amount, float age, float yaw, float pitch, float scale) {
         setRotationAngles(limb, amount, age, yaw, pitch, scale, entity);
-        // Horizons renders its effigy with ModelBiped's default child proportions.
-        // Keep those proportions, applying the same transform to each part's clothing.
-        GL11.glPushMatrix();
-        GL11.glScalef(0.75F, 0.75F, 0.75F);
-        GL11.glTranslatef(0, 16 * scale, 0);
-        bipedHead.render(scale);
-        bipedHeadwear.render(scale);
-        GL11.glPopMatrix();
+        // Horizons renders its effigy with ModelBiped's default child proportions. Keep its body transform,
+        // applying it to each part's clothing, and draw the head at the same scale unless the child head is wanted.
+        boolean adult = Config.adultEffigyProportions;
+        if (!adult) {
+            GL11.glPushMatrix();
+            GL11.glScalef(0.75F, 0.75F, 0.75F);
+            GL11.glTranslatef(0, 16 * scale, 0);
+            bipedHead.render(scale);
+            bipedHeadwear.render(scale);
+            GL11.glPopMatrix();
+        }
         GL11.glPushMatrix();
         GL11.glScalef(0.5F, 0.5F, 0.5F);
         GL11.glTranslatef(0, 24 * scale, 0);
+        if (adult) {
+            bipedHead.render(scale);
+            bipedHeadwear.render(scale);
+        }
         bipedBody.render(scale);
         bipedRightArm.render(scale);
         bipedLeftArm.render(scale);

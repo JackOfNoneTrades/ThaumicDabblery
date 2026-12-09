@@ -13,6 +13,7 @@ public final class Config {
 
     public static boolean debugMode;
     public static volatile boolean showVortexCraftingRays = true;
+    public static volatile boolean adultEffigyProportions = true;
     public static volatile int minimumVisCostPercent = 10;
 
     public static final class Categories {
@@ -64,6 +65,14 @@ public final class Config {
                     + "Disabling this keeps the contraction, brightness changes and crafting timing.");
             rays.setLanguageKey(ThaumicDabblery.MODID + ".config.client.showVortexCraftingRays");
             showVortexCraftingRays = rays.getBoolean(true);
+            Property effigies = configuration.get(
+                Categories.CLIENT,
+                "adultEffigyProportions",
+                true,
+                "Draw Thaumic Horizons Corpse Effigies with player proportions instead of a child's oversized head, "
+                    + "in vats and as items. Client-side visual preference only.");
+            effigies.setLanguageKey(ThaumicDabblery.MODID + ".config.client.adultEffigyProportions");
+            adultEffigyProportions = effigies.getBoolean(true);
         }
 
         FeatureManager.configure(configuration);

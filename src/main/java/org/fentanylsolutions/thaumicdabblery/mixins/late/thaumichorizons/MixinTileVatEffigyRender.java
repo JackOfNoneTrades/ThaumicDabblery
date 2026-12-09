@@ -39,7 +39,7 @@ public abstract class MixinTileVatEffigyRender {
                 pitch = VatFacing.interpolate(state.prevPitch, state.pitch, partialTicks);
             }
             if (!EffigySkinClient.render(tile, scale, yaw, pitch))
-                model.render(entity, limb, amount, age, yaw, pitch, scale);
+                EffigySkinClient.renderNative(model, entity, limb, amount, age, yaw, pitch, scale);
         } finally {
             GL11.glPopMatrix();
         }

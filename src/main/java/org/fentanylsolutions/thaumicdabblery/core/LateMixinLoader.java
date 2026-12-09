@@ -188,6 +188,7 @@ public class LateMixinLoader implements ILateMixinLoader {
             if (FMLLaunchHandler.side()
                 .isClient()) {
                 mixins.add("thaumichorizons.MixinTileVatEffigyRender");
+                mixins.add("thaumichorizons.MixinItemCorpseEffigyRender");
                 mixins.add("thaumichorizons.MixinTileVatFacingRender");
                 mixins.add("thaumichorizons.MixinTileVortexCraftingRender");
                 mixins.add("thaumichorizons.MixinVortexResearchPage");

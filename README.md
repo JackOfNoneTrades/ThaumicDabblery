@@ -30,7 +30,7 @@
 * Scripted Spinning Wheel recipes with counted inputs, modifiers, output NBT and NEI display
 * Scripted Brazier ingredients, burn times, altar drain, copied effects and custom mob summoning with NBT
 * Scripted Witchery rite offerings, living sacrifices, circles, initial altar power, time and weather conditions
-* Thaumic Horizons Corpse Effigies display bound player skins, with personal appearances for shared Soul Beacons
+* Thaumic Horizons Corpse Effigies display bound player skins, with personal appearances for shared Soul Beacons, and player proportions instead of an oversized head
 * Single-player Thaumonomicon editor with drag placement, parent editing, cross-tab moves and swaps, properties, deletion, undo/redo and compact script saving through `/td edit`
 * Operator command `/td scanall [player]` to complete item/entity scans, discover aspects and reveal scan-dependent research without awarding research points
 * Configurable minimum Vis cost for casting and crafting, including Thaumic Bases bracelets

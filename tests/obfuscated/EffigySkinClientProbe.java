@@ -55,13 +55,16 @@ public final class EffigySkinClientProbe {
   java.lang.reflect.Method key=EffigySkinClient.class.getDeclaredMethod("key",GameProfile.class);key.setAccessible(true);
   EffigySkinClient.Skin skin=new EffigySkinClient.Skin();skin.texture=texture;skin.slim=slim;cache.put((String)key.invoke(null,p),skin);return skin;
  }
- private int[] render(String name,TileEntity interior)throws Exception{
+ private int[] render(String name,TileEntity interior)throws Exception{return capture(name,()->new TileVatSlaveRender().func_147500_a(interior,0,0,0,0));}
+ private int[] renderItem(String name)throws Exception{return capture(name,()->new com.kentington.thaumichorizons.client.renderer.item.ItemCorpseEffigyRender().renderItem(net.minecraftforge.client.IItemRenderer.ItemRenderType.INVENTORY,null));}
+ private int height(int[] counts){return counts[4]-counts[3];}
+ private int[] capture(String name,Runnable draw)throws Exception{
   Minecraft mc=Minecraft.func_71410_x();Framebuffer target=new Framebuffer(256,256,true);target.func_147610_a(true);
   GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);GL11.glClearColor(0,0,0,1);GL11.glClear(GL11.GL_COLOR_BUFFER_BIT|GL11.GL_DEPTH_BUFFER_BIT);
   GL11.glMatrixMode(GL11.GL_PROJECTION);GL11.glPushMatrix();GL11.glLoadIdentity();GL11.glOrtho(-2,3,-2,3,-10,10);
   GL11.glMatrixMode(GL11.GL_MODELVIEW);GL11.glPushMatrix();GL11.glLoadIdentity();GL11.glRotated(-15,0,1,0);
   GL11.glDisable(GL11.GL_LIGHTING);GL11.glDisable(GL11.GL_BLEND);GL11.glDisable(GL11.GL_ALPHA_TEST);GL11.glDisable(GL11.GL_CULL_FACE);GL11.glEnable(GL11.GL_DEPTH_TEST);GL11.glEnable(GL11.GL_TEXTURE_2D);GL11.glColor4f(1,1,1,1);
-  org.lwjgl.opengl.GL13.glActiveTexture(org.lwjgl.opengl.GL13.GL_TEXTURE0);new TileVatSlaveRender().func_147500_a(interior,0,0,0,0);
+  org.lwjgl.opengl.GL13.glActiveTexture(org.lwjgl.opengl.GL13.GL_TEXTURE0);draw.run();
   java.nio.ByteBuffer pixels=org.lwjgl.BufferUtils.createByteBuffer(256*256*4);GL11.glReadPixels(0,0,256,256,GL11.GL_RGBA,GL11.GL_UNSIGNED_BYTE,pixels);
   int[] counts=new int[]{0,0,0,256,0};BufferedImage image=new BufferedImage(256,256,BufferedImage.TYPE_INT_RGB);
   for(int yy=0;yy<256;yy++)for(int xx=0;xx<256;xx++){int i=(yy*256+xx)*4,r=pixels.get(i)&255,g=pixels.get(i+1)&255,b=pixels.get(i+2)&255;image.setRGB(xx,255-yy,(r<<16)|(g<<8)|b);if(r+g+b>0){counts[3]=Math.min(counts[3],yy);counts[4]=Math.max(counts[4],yy);}if(r>180&&g<80&&b<80)counts[0]++;if(g>180&&r<80&&b<80)counts[1]++;if(b>180&&r<80&&g<80)counts[2]++;}
@@ -93,7 +96,12 @@ public final class EffigySkinClientProbe {
     EffigySkinClient.Skin skin=cached(observer,texture("effigy-modern",64),false);
     int[] colors=render("effigy-modern-classic",interior);checks.check(colors[1]>500&&colors[2]>300,"64x64 skin uses clothing layers and independent limbs");
     skin.slim=true;int[] slim=render("effigy-modern-slim",interior);checks.check(slim[1]>500&&slim[2]>300&&slim[1]<colors[1],"slim model renders narrower sleeves");
-    EffigySkinChecks.profile(vat,null);checks.check(!EffigySkinClient.render(interior,0.1F),"missing identity uses native fallback");int modernHeight=colors[4]-colors[3];colors=render("effigy-fallback",interior);checks.check(modernHeight<=colors[4]-colors[3]+8,"clothing layers retain native effigy proportions");checks.check(colors[0]<1000&&colors[1]<1000&&colors[2]<1000,"native effigy texture restored without player identity");EffigySkinChecks.profile(vat,observer);
+    // The child head is 1.5 times the body scale: it adds 0.2 blocks (about 10 pixels here) to the figure.
+    org.fentanylsolutions.thaumicdabblery.Config.adultEffigyProportions=false;int childSkin=height(render("effigy-modern-slim-child",interior));org.fentanylsolutions.thaumicdabblery.Config.adultEffigyProportions=true;checks.check(childSkin-height(slim)>=6&&childSkin-height(slim)<=14,"player skins use adult proportions, child head only when disabled");
+    EffigySkinChecks.profile(vat,null);checks.check(!EffigySkinClient.render(interior,0.1F),"missing identity uses native fallback");int modernHeight=colors[4]-colors[3];colors=render("effigy-fallback",interior);checks.check(modernHeight<=colors[4]-colors[3]+8,"clothing layers retain native effigy proportions");checks.check(colors[0]<1000&&colors[1]<1000&&colors[2]<1000,"native effigy texture restored without player identity");
+    org.fentanylsolutions.thaumicdabblery.Config.adultEffigyProportions=false;int childNative=height(render("effigy-fallback-child",interior));int[] childItem=renderItem("effigy-item-child");org.fentanylsolutions.thaumicdabblery.Config.adultEffigyProportions=true;int[] item=renderItem("effigy-item");
+    checks.check(childNative-height(colors)>=6&&childNative-height(colors)<=14,"native vat effigy uses adult proportions, child head only when disabled");
+    checks.check(height(item)>20&&height(childItem)-height(item)>=3&&height(childItem)-height(item)<=10,"effigy item uses adult proportions, child head only when disabled");EffigySkinChecks.profile(vat,observer);
     // Permit only the loopback fixture in this disposable test process; restore the original policy afterward.
     java.lang.reflect.Field domains=com.mojang.authlib.yggdrasil.YggdrasilMinecraftSessionService.class.getDeclaredField("WHITELISTED_DOMAINS");domains.setAccessible(true);allowedDomains=(String[])domains.get(null);originalDomain=allowedDomains[0];allowedDomains[0]="127.0.0.1";
     BufferedImage image=new BufferedImage(64,32,BufferedImage.TYPE_INT_ARGB);for(int yy=0;yy<32;yy++)for(int xx=0;xx<64;xx++)image.setRGB(xx,yy,0xffff2020);
