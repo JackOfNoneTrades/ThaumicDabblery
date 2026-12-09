@@ -40,7 +40,7 @@ dependencies {
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:Angelica:2.2.13:dev")
     runtimeOnlyNonPublishable(rfg.deobf("maven.modrinth:bugtorch:1.2.14"))
     runtimeOnlyNonPublishable(rfg.deobf("curse.maven:catalogue-vintage-1465746:8384975")) // 1.0.8-1.7.10
-    runtimeOnlyNonPublishable("org.fentanylsolutions.fentlib:FentLib:04136bd-snapshot:dev")
+    runtimeOnlyNonPublishable("industries.angelic.angellib:AngelLib:1.0.4:dev")
 
 
     // Compile + runtime

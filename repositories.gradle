@@ -2,6 +2,7 @@
 
 repositories {
     maven {
-        url "https://maven.fentanylsolutions.org/releases"
+        name = "Angelic Maven"
+        url "https://maven.angelic.industries/releases"
     }
 }
