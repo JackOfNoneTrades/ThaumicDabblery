@@ -21,6 +21,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import org.fentanylsolutions.thaumicdabblery.Config;
 import org.fentanylsolutions.thaumicdabblery.ThaumicDabblery;
+import org.fentanylsolutions.thaumicdabblery.api.WandCapHooks;
 import org.fentanylsolutions.thaumicdabblery.compat.modtweaker.WandComponentsZen;
 import org.fentanylsolutions.thaumicdabblery.feature.wandcomponents.WandComponentStatsRegistry;
 import thaumcraft.api.aspects.Aspect;
@@ -28,6 +29,7 @@ import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.wands.FocusUpgradeType;
 import thaumcraft.api.wands.IWandRodOnUpdate;
 import thaumcraft.api.wands.ItemFocusBasic;
+import thaumcraft.api.wands.WandCap;
 import thaumcraft.api.wands.WandRod;
 import thaumcraft.common.config.ConfigItems;
 import thaumcraft.common.items.wands.ItemWandCasting;
@@ -78,6 +80,11 @@ public class WandComponentStatsProbe {
                 tick(blaze, 200);
                 eq(100, item(blaze).getVis(blaze, Aspect.FIRE), "native regen restored after script removal");
                 eq(0, item(blaze).getVis(blaze, Aspect.AIR), "custom regen removed");
+                ItemStack thaumium = wand(ConfigItems.WAND_ROD_GREATWOOD, ConfigItems.WAND_CAP_THAUMIUM, true);
+                eq(potency(wand(ConfigItems.WAND_ROD_GREATWOOD, false)), potency(thaumium), "cap Potency removed with its script");
+                ItemStack voidCap = wand(ConfigItems.WAND_ROD_WOOD, ConfigItems.WAND_CAP_VOID, true);
+                tick(voidCap, 20);
+                eq(0, total(voidCap), "cap regeneration removed with its script");
                 if (Loader.isModLoaded("thaumicbases")) {
                     ItemStack bracelet = bracelet("thaumicbases", "castingBracelet", 0);
                     eq(1000, item(bracelet).getMaxVis(bracelet), "bracelet capacity restored");
@@ -128,6 +135,7 @@ public class WandComponentStatsProbe {
         }
         tick(wand, 1);
         for (Aspect aspect : Aspect.getPrimalAspects()) eq(8000, item(wand).getVis(wand, aspect), "overcharge clamped");
+        caps();
         item(wand).addVis(wand, Aspect.AIR, 100, true);
         eq(8000, item(wand).getVis(wand, Aspect.AIR), "normal charging obeys capacity");
         recipes();
@@ -280,7 +288,67 @@ public class WandComponentStatsProbe {
         eq(80, ConfigItems.WAND_ROD_GREATWOOD.getCapacity(), "nested undo script value");
     }
 
+    private void caps() {
+        WandRod greatwood = ConfigItems.WAND_ROD_GREATWOOD, silverwood = ConfigItems.WAND_ROD_SILVERWOOD;
+        eq(potency(wand(greatwood, ConfigItems.WAND_CAP_GOLD, true)) + 1, potency(wand(greatwood, ConfigItems.WAND_CAP_THAUMIUM, true)), "cap Potency adds to core innate Potency");
+        eq(potency(wand(silverwood, ConfigItems.WAND_CAP_GOLD, true)) + 3, potency(wand(silverwood, ConfigItems.WAND_CAP_THAUMIUM, true)), "per-core cap Potency replaces the general bonus");
+        eq(0, potency(wand(greatwood, ConfigItems.WAND_CAP_THAUMIUM, false)), "cap Potency needs a focus");
+
+        ItemStack wood = wand(ConfigItems.WAND_ROD_WOOD, ConfigItems.WAND_CAP_VOID, true);
+        tick(wood, 20);
+        eq(100, item(wood).getVis(wood, Aspect.ENTROPY), "cap regeneration for any core");
+        tick(wood, 21);
+        eq(100, total(wood), "cap regeneration interval");
+        item(wood).storeVis(wood, Aspect.ENTROPY, 1200);
+        tick(wood, 40);
+        eq(1250, item(wood).getVis(wood, Aspect.ENTROPY), "cap regeneration ceiling");
+        ItemStack paired = wand(greatwood, ConfigItems.WAND_CAP_VOID, true);
+        tick(paired, 20);
+        eq(0, item(paired).getVis(paired, Aspect.ENTROPY), "per-core program replaces the general program");
+        eq(200, item(paired).getVis(paired, Aspect.ORDER), "per-core cap regeneration");
+        ItemStack disabled = wand(silverwood, ConfigItems.WAND_CAP_VOID, true);
+        tick(disabled, 20);
+        eq(0, total(disabled), "per-core disable");
+        ItemStack blaze = wand(ConfigItems.WAND_ROD_BLAZE, ConfigItems.WAND_CAP_VOID, true);
+        tick(blaze, 120);
+        eq(50, item(blaze).getVis(blaze, Aspect.FIRE), "core regeneration alongside cap");
+        eq(100, item(blaze).getVis(blaze, Aspect.AIR), "second core aspect alongside cap");
+        eq(100, item(blaze).getVis(blaze, Aspect.ENTROPY), "cap regeneration alongside core");
+
+        ItemStack capless = new ItemStack(ConfigItems.itemWandCasting);
+        item(capless).setRod(capless, greatwood);
+        focus(capless);
+        check(WandComponentStatsRegistry.explicitCap(capless) == null && WandComponentStatsRegistry.getCapPotency(capless) == null, "casting items without a cap get no cap rules");
+
+        final int[] calls = {0};
+        ItemStack gold = wand(greatwood, ConfigItems.WAND_CAP_GOLD, true);
+        WandCapHooks.setOnUpdate("gold", (stack, player) -> calls[0]++);
+        try {
+            check(WandCapHooks.getOnUpdate("gold") != null, "cap handler registered");
+            tick(gold, 1);
+            eq(1, calls[0], "cap handler runs on the server tick");
+            tick(wand(greatwood, ConfigItems.WAND_CAP_THAUMIUM, true), 1);
+            tick(capless, 1);
+            eq(1, calls[0], "other caps and capless items skip the handler");
+        } finally {
+            WandCapHooks.setOnUpdate("gold", null);
+        }
+        tick(gold, 1);
+        eq(1, calls[0], "removed cap handler no longer runs");
+    }
+
+    private int potency(ItemStack stack) {
+        return item(stack).getFocusPotency(stack);
+    }
+
     private void validation() {
+        Object gold = WandComponentStatsRegistry.capKey("gold", null);
+        reject(() -> WandComponentStatsRegistry.setCapPotency(gold, 32768));
+        reject(() -> WandComponentStatsRegistry.setCapPotency(gold, -32768));
+        reject(() -> WandComponentStatsRegistry.setCapRegeneration(gold, Aspect.MAGIC, 20, 1, 10));
+        reject(() -> WandComponentStatsRegistry.setCapRegeneration(gold, Aspect.FIRE, 0, 1, 10));
+        reject(() -> WandComponentsZen.setCapPotency("nosuchcap", 1));
+        reject(() -> WandComponentsZen.setCapPotency("gold", "nosuchcore", 1));
         reject(() -> WandComponentStatsRegistry.setCoreCapacity(ConfigItems.WAND_ROD_GREATWOOD, 0));
         reject(() -> WandComponentStatsRegistry.setCoreCapacity(ConfigItems.WAND_ROD_GREATWOOD, Integer.MAX_VALUE));
         reject(() -> WandComponentStatsRegistry.setCapCost(ConfigItems.WAND_CAP_GOLD, -1));
@@ -305,6 +373,7 @@ public class WandComponentStatsProbe {
             eq(50, ConfigItems.WAND_ROD_GREATWOOD.getCapacity(), "disabled native capacity");
             ItemStack wand = wand(ConfigItems.WAND_ROD_GREATWOOD, false);
             eq(1, item(wand).getFocusPotency(wand), "disabled potency");
+            eq(1, potency(wand(ConfigItems.WAND_ROD_GREATWOOD, ConfigItems.WAND_CAP_THAUMIUM, true)), "disabled cap potency");
             ItemStack blaze = wand(ConfigItems.WAND_ROD_BLAZE, false);
             tick(blaze, 200);
             eq(100, item(blaze).getVis(blaze, Aspect.FIRE), "disabled native regen");
@@ -324,6 +393,14 @@ public class WandComponentStatsProbe {
         Config.getRawConfig().get("features.wandComponentStats", "enabled", true).set(enabled);
         Config.getRawConfig().save();
         ThaumicDabblery.proxy.onConfigReload();
+    }
+
+    private ItemStack wand(WandRod rod, WandCap cap, boolean focus) {
+        ItemStack stack = new ItemStack(ConfigItems.itemWandCasting);
+        item(stack).setRod(stack, rod);
+        item(stack).setCap(stack, cap);
+        if (focus) focus(stack);
+        return stack;
     }
 
     private ItemStack wand(WandRod rod, boolean sceptre) {

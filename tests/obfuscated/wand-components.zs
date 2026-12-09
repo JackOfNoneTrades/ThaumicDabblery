@@ -16,3 +16,9 @@ WandComponents.setCoreVisRegeneration("blaze", <aspect:ignis>, 40, 0.5, 20);
 WandComponents.setCoreVisRegeneration("blaze", <aspect:aer>, 60, 1.0, 50);
 WandComponents.disableCoreVisRegeneration("reed");
 WandComponents.resetCoreVisRegeneration("reed");
+// Caps: a Potency bonus for every core, replaced by a larger one with silverwood
+WandComponents.setCapPotency("thaumium", 1);
+WandComponents.setCapPotency("thaumium", "silverwood", 3);
+WandComponents.setCapVisRegeneration("void", <aspect:perditio>, 20, 1.0, 50);
+WandComponents.setCapVisRegeneration("void", "greatwood", <aspect:ordo>, 10, 2.0, 100);
+WandComponents.disableCapVisRegeneration("void", "silverwood");

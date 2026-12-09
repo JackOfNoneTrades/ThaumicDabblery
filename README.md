@@ -12,6 +12,7 @@
     * Per-aspect wand cap and fixed casting item Vis discount customization, including Thaumic Bases bracelets
     * Wand cap/core assembly cost customization
     * Wand core capacity, Vis regeneration, and innate Potency customization, including individual Thaumic Bases and Thaumic Concilium bracelets
+    * Wand cap Potency bonuses and Vis regeneration, for every core or only with specific cores, and a Java hook for cap abilities
     * Equipped item warp and runic shielding modification
     * Entity and item scanning based prerequisites for research
     * Safe research movement and removal; ordinary tab removal waits for editor moves and preserves entries moved out

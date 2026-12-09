@@ -116,6 +116,73 @@ public final class WandComponentsZen {
     }
 
     @ZenMethod
+    public static void setCapPotency(String capId, int levels) {
+        Object target = capTarget(capId, null);
+        apply(
+            "Setting " + capId + " cap Potency bonus to " + levels,
+            () -> WandComponentStatsRegistry.setCapPotency(target, levels));
+    }
+
+    @ZenMethod
+    public static void setCapPotency(String capId, String coreId, int levels) {
+        Object target = capTarget(capId, coreId);
+        apply(
+            "Setting " + capId + " cap Potency bonus with " + coreId + " core to " + levels,
+            () -> WandComponentStatsRegistry.setCapPotency(target, levels));
+    }
+
+    @ZenMethod
+    public static void setCapVisRegeneration(String capId, IAspectStack aspect, int intervalTicks, double amount,
+        int ceilingPercent) {
+        setCapVisRegeneration(capId, null, aspect, intervalTicks, amount, ceilingPercent);
+    }
+
+    @ZenMethod
+    public static void setCapVisRegeneration(String capId, String coreId, IAspectStack aspect, int intervalTicks,
+        double amount, int ceilingPercent) {
+        Object target = capTarget(capId, coreId);
+        Aspect primal = requirePrimalAspect(aspect);
+        apply(
+            "Setting " + capId + " cap " + primal.getTag() + " Vis regeneration" + withCore(coreId),
+            () -> WandComponentStatsRegistry.setCapRegeneration(target, primal, intervalTicks, amount, ceilingPercent));
+    }
+
+    @ZenMethod
+    public static void disableCapVisRegeneration(String capId) {
+        disableCapVisRegeneration(capId, null);
+    }
+
+    @ZenMethod
+    public static void disableCapVisRegeneration(String capId, String coreId) {
+        Object target = capTarget(capId, coreId);
+        apply(
+            "Disabling " + capId + " cap Vis regeneration" + withCore(coreId),
+            () -> WandComponentStatsRegistry.disableCapRegeneration(target));
+    }
+
+    @ZenMethod
+    public static void resetCapVisRegeneration(String capId) {
+        resetCapVisRegeneration(capId, null);
+    }
+
+    @ZenMethod
+    public static void resetCapVisRegeneration(String capId, String coreId) {
+        Object target = capTarget(capId, coreId);
+        apply(
+            "Removing " + capId + " cap Vis regeneration" + withCore(coreId),
+            () -> WandComponentStatsRegistry.resetCapRegeneration(target));
+    }
+
+    private static Object capTarget(String capId, String coreId) {
+        return WandComponentStatsRegistry
+            .capKey(requireCap(capId), coreId == null ? null : requireCore(coreId).getTag());
+    }
+
+    private static String withCore(String coreId) {
+        return coreId == null ? "" : " with " + coreId + " core";
+    }
+
+    @ZenMethod
     public static void setCastingCapacity(IItemStack castingItem, int capacity) {
         setCastingCapacity(requireCastingItem(castingItem), capacity);
     }

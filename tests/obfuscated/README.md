@@ -281,6 +281,9 @@ Forge's process exit status alone as proof of success.
 `WandComponentStatsProbe.java` checks actual arcane recipe costs, capacity and charging, native and scripted
 regeneration, independent aspect timing, fractional amounts, ceilings, Potency stacking, individual bracelet
 variants, wildcard precedence, validation, feature toggling, and repeated MineTweaker rollback/replay.
+Cap checks cover Potency bonuses with and without a focus, per-core rules replacing general ones, cap
+regeneration alongside core programs, intervals and ceilings, per-core disable, capless casting items,
+`WandCapHooks` handlers (only for their cap, removable), removal with scripts and feature disable.
 Both probes also use `WandCraftingCostChecks.java`: compile that source alongside each probe. It checks costs
 22/24/32, independent cap/core edits with Forbidden Magic's creative components unchanged, wand/staff versus
 sceptre limits, unsafe recipe rejection, zero costs, external integer overflow, and item metadata save/load.
@@ -323,7 +326,9 @@ classpath. Use a separate jar/instance from the server probe. It waits for clien
 tooltips, and checks the actual Forge tooltip event pipeline, including baseline descriptions, scripted numeric
 values, removal of obsolete descriptions, disabled regeneration, and assembled-item Potency. Zero Potency must
 hide both our `+0` line and Salis's obsolete native `+1` description; undo must restore the positive custom
-description on cores and assembled wands.
+description on cores and assembled wands. Loose caps must list general and per-core cap rules, and assembled
+wands their combined innate Potency and cap regeneration. The probe forces Ctrl through LWJGL 2's keyboard
+buffer, so it needs a Java 8 client; it fails under lwjgl3ify.
 Disabled regeneration must remove obsolete Salis descriptions without adding a status line or changing other
 tooltip information. Cover native and custom regeneration, core and casting-only rules, repeated undo, and
 feature disable/re-enable; active custom regeneration must remain visible.

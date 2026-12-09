@@ -1,9 +1,13 @@
 package org.fentanylsolutions.thaumicdabblery.feature.wandcomponents;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 
@@ -28,6 +32,9 @@ public final class WandComponentStatsRegistry {
     private static final Map<Object, Integer> CAPACITIES = new HashMap<>();
     private static final Map<Object, Integer> POTENCY = new HashMap<>();
     private static final Map<Object, Map<Aspect, Regeneration>> REGENERATION = new HashMap<>();
+    // Keyed by CapKey: a rule for one cap and one core replaces that cap's rule for every core.
+    private static final Map<Object, Integer> CAP_POTENCY = new HashMap<>();
+    private static final Map<Object, Map<Aspect, Regeneration>> CAP_REGENERATION = new HashMap<>();
 
     private WandComponentStatsRegistry() {}
 
@@ -60,6 +67,36 @@ public final class WandComponentStatsRegistry {
 
     public static synchronized Runnable setRegeneration(Object target, Aspect aspect, int interval, double amount,
         int ceilingPercent) {
+        return setRegeneration(REGENERATION, target, aspect, interval, amount, ceilingPercent);
+    }
+
+    /** A cap rule for every core when coreTag is null, otherwise only for wands with that core. */
+    public static Object capKey(String capTag, String coreTag) {
+        return new CapKey(capTag, coreTag);
+    }
+
+    public static synchronized Runnable setCapPotency(Object key, int levels) {
+        if (levels < -Short.MAX_VALUE || levels > Short.MAX_VALUE) {
+            throw new IllegalArgumentException("Cap Potency must be between -32767 and 32767");
+        }
+        return replace(CAP_POTENCY, key, levels);
+    }
+
+    public static synchronized Runnable setCapRegeneration(Object key, Aspect aspect, int interval, double amount,
+        int ceilingPercent) {
+        return setRegeneration(CAP_REGENERATION, key, aspect, interval, amount, ceilingPercent);
+    }
+
+    public static synchronized Runnable disableCapRegeneration(Object key) {
+        return replace(CAP_REGENERATION, key, Collections.emptyMap());
+    }
+
+    public static synchronized Runnable resetCapRegeneration(Object key) {
+        return replace(CAP_REGENERATION, key, null);
+    }
+
+    private static Runnable setRegeneration(Map<Object, Map<Aspect, Regeneration>> rules, Object target, Aspect aspect,
+        int interval, double amount, int ceilingPercent) {
         if (aspect == null || !aspect.isPrimal()) {
             throw new IllegalArgumentException("Vis regeneration requires a primal aspect");
         }
@@ -72,10 +109,10 @@ public final class WandComponentStatsRegistry {
                 "Regeneration requires interval >= 1 tick, amount between 0.01 and " + MAX_CAPACITY
                     + " Vis, and a ceiling between 1 and 100 percent");
         }
-        Map<Aspect, Regeneration> previous = REGENERATION.get(target);
+        Map<Aspect, Regeneration> previous = rules.get(target);
         Map<Aspect, Regeneration> next = previous == null ? new LinkedHashMap<>() : new LinkedHashMap<>(previous);
         next.put(aspect, new Regeneration(interval, (int) Math.round(amount * 100), ceilingPercent));
-        return replace(REGENERATION, target, Collections.unmodifiableMap(next));
+        return replace(rules, target, Collections.unmodifiableMap(next));
     }
 
     public static synchronized Runnable disableRegeneration(Object target) {
@@ -106,6 +143,46 @@ public final class WandComponentStatsRegistry {
         return resolve(REGENERATION, stack);
     }
 
+    public static synchronized Integer getCapPotency(ItemStack stack) {
+        return resolveCap(CAP_POTENCY, stack);
+    }
+
+    public static synchronized Map<Aspect, Regeneration> getCapRegeneration(ItemStack stack) {
+        return resolveCap(CAP_REGENERATION, stack);
+    }
+
+    public static synchronized Integer getCapPotency(String capTag, String coreTag) {
+        return CAP_POTENCY.get(new CapKey(capTag, coreTag));
+    }
+
+    public static synchronized Map<Aspect, Regeneration> getCapRegeneration(String capTag, String coreTag) {
+        return CAP_REGENERATION.get(new CapKey(capTag, coreTag));
+    }
+
+    /** Cores with their own rules for this cap, in script order. */
+    public static synchronized List<String> getCapCores(String capTag) {
+        List<String> cores = new ArrayList<>();
+        for (Map<Object, ?> rules : Arrays.asList(CAP_POTENCY, CAP_REGENERATION)) {
+            for (Object key : rules.keySet()) {
+                CapKey cap = (CapKey) key;
+                if (cap.cap.equals(capTag) && cap.core != null && !cores.contains(cap.core)) cores.add(cap.core);
+            }
+        }
+        return cores;
+    }
+
+    /**
+     * The cap a wand, staff or sceptre was built with. Casting items without a cap tag, such as Thaumic Bases
+     * bracelets, report Thaumcraft's default iron cap, which they do not have.
+     */
+    public static WandCap explicitCap(ItemStack stack) {
+        if (!(stack.getItem() instanceof ItemWandCasting) || !stack.hasTagCompound()
+            || !stack.getTagCompound()
+                .hasKey("cap"))
+            return null;
+        return ((ItemWandCasting) stack.getItem()).getCap(stack);
+    }
+
     public static synchronized int capacity(ItemStack stack, int nativeCapacity) {
         if (!WandComponentStatsFeature.isEnabled()) return nativeCapacity;
         Integer capacity = resolveCasting(CAPACITIES, stack);
@@ -131,6 +208,12 @@ public final class WandComponentStatsRegistry {
                 if (stored > maximum) wand.storeVis(stack, aspect, maximum);
             }
         }
+        regenerate(wand, stack, player, program, maximum);
+        regenerate(wand, stack, player, getCapRegeneration(stack), maximum);
+    }
+
+    private static void regenerate(ItemWandCasting wand, ItemStack stack, EntityPlayer player,
+        Map<Aspect, Regeneration> program, int maximum) {
         if (program == null) return;
         for (Map.Entry<Aspect, Regeneration> entry : program.entrySet()) {
             Regeneration rule = entry.getValue();
@@ -153,6 +236,14 @@ public final class WandComponentStatsRegistry {
         T value = resolveCasting(rules, stack);
         WandRod rod = ((ItemWandCasting) stack.getItem()).getRod(stack);
         return value != null || rod == null ? value : rules.get(rod.getTag());
+    }
+
+    private static <T> T resolveCap(Map<Object, T> rules, ItemStack stack) {
+        WandCap cap = explicitCap(stack);
+        if (cap == null) return null;
+        WandRod rod = ((ItemWandCasting) stack.getItem()).getRod(stack);
+        T value = rod == null ? null : rules.get(new CapKey(cap.getTag(), rod.getTag()));
+        return value != null ? value : rules.get(new CapKey(cap.getTag(), null));
     }
 
     private static <T> T resolveCasting(Map<Object, T> rules, ItemStack stack) {
@@ -233,6 +324,29 @@ public final class WandComponentStatsRegistry {
 
         private void apply() {
             setter.accept(WandComponentStatsFeature.isEnabled() ? value : original);
+        }
+    }
+
+    private static final class CapKey {
+
+        private final String cap;
+        private final String core;
+
+        private CapKey(String cap, String core) {
+            this.cap = cap;
+            this.core = core;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (!(other instanceof CapKey)) return false;
+            CapKey key = (CapKey) other;
+            return cap.equals(key.cap) && Objects.equals(core, key.core);
+        }
+
+        @Override
+        public int hashCode() {
+            return cap.hashCode() * 31 + Objects.hashCode(core);
         }
     }
 

@@ -1586,3 +1586,25 @@ with `findblock` and wand vis with `heldnbt`:
 With the feature disabled, the first case digs down again. Dedicated-server play was not tested; the retarget
 mirrors vanilla's eye position on each side, as Thaumcraft's own trace does.
 Evidence: session scratchpad `hole-test*-fixed.out`, `hole-off.out`, and the `td-hole` harness instance.
+
+## Wand cap abilities, 2026-12-09
+
+Request: Thaumcraft lets cores run per-tick code (`IWandRodOnUpdate`) but caps cannot, so addon cap abilities are
+written into specific cores (Forbidden Magic's blood core checks for its Alchemical Cap or a `blood_iron` cap; its
+mana core checks for the Vinteum cap). Added `WandCapHooks.setOnUpdate(capTag, IWandRodOnUpdate)`, and scripting:
+`setCapPotency`, `setCapVisRegeneration`, `disableCapVisRegeneration` and `resetCapVisRegeneration`, each with an
+optional core ID whose rule replaces the cap's general rule for that core. Cap rules only apply to items with a
+`cap` tag; Thaumcraft reports its iron cap for bracelets without one.
+
+Production jar SHA-256: `72decce6f3352bd032a3cc2e16df63070bb326414d01fec8fec9548eb05a5fcc`. `spotlessApply build` passed. Obfuscated Forge 1614 / Java 8:
+
+| Run | Result |
+| --- | --- |
+| Server, CurseForge ModTweaker 0.9.6, no addons | `TD_WAND_STATS_ALL_PASS checks=965` |
+| Server, GTNH ModTweaker 0.14.0, Thaumic Bases 1.8.13, Concilium 1.1.1, TC4Tweaks 1.5.47, Salis 1.1.71 | `TD_WAND_STATS_ALL_PASS checks=1336` |
+| `runObfClient`, Salis Arcana 1.1.71-GTNH | `TD_WAND_CLIENT_ALL_PASS checks=585` |
+
+No mixin errors. The client probe first ran on a Java 25 harness client and failed before reaching the cap checks:
+it forces Ctrl through LWJGL 2's `keyDownBuffer`, which lwjgl3ify does not have. Not run this time: original Thaumic
+Bases, Salis Arcana v2.6.0 and the other addon combinations of the full matrix.
+Evidence: session scratchpad `srv/wand-*/console.log` and `wandclient/logs/fml-client-latest.log`.

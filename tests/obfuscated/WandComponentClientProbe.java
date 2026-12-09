@@ -99,6 +99,7 @@ public class WandComponentClientProbe {
                 }
                 check(tooltip(ConfigItems.STAFF_ROD_PRIMAL.getItem()).contains(StatCollector.func_74837_a("thaumicdabblery.wand.potency", 3)), "undo zero restores positive core tooltip");
                 check(tooltip(assembled).contains(StatCollector.func_74837_a("thaumicdabblery.wand.potency", 3)), "undo zero restores positive assembled tooltip");
+                capTooltips();
                 System.out.println("TD_WAND_CLIENT_ALL_PASS checks=" + checks);
             } finally {
                 state.put(Keyboard.KEY_LCONTROL, previousKey);
@@ -110,6 +111,34 @@ public class WandComponentClientProbe {
         } finally {
             Minecraft.func_71410_x().func_71400_g();
         }
+    }
+
+    private void capTooltips() {
+        String bonus = StatCollector.func_74837_a("thaumicdabblery.wand.capPotency", "+1");
+        Runnable general = WandComponentStatsRegistry.setCapPotency(WandComponentStatsRegistry.capKey("thaumium", null), 1);
+        Runnable paired = WandComponentStatsRegistry.setCapPotency(WandComponentStatsRegistry.capKey("thaumium", "silverwood"), 3);
+        Runnable regen = WandComponentStatsRegistry.setCapRegeneration(WandComponentStatsRegistry.capKey("void", "greatwood"), Aspect.ORDER, 10, 2, 100);
+        try {
+            List<String> thaumium = tooltip(ConfigItems.WAND_CAP_THAUMIUM.getItem());
+            check(thaumium.contains(bonus), "loose cap shows its Potency bonus");
+            String silverwood = StatCollector.func_74838_a("item.Wand.silverwood.rod");
+            check(thaumium.contains(StatCollector.func_74837_a("thaumicdabblery.wand.withCore", silverwood, StatCollector.func_74837_a("thaumicdabblery.wand.capPotency", "+3"))), "loose cap shows its per-core Potency");
+            List<String> voidCap = tooltip(ConfigItems.WAND_CAP_VOID.getItem());
+            check(contains(voidCap, "10 ticks") && contains(voidCap, StatCollector.func_74838_a("item.Wand.greatwood.rod")), "loose cap shows its per-core regeneration");
+            ItemStack wand = new ItemStack(ConfigItems.itemWandCasting);
+            ((thaumcraft.common.items.wands.ItemWandCasting) wand.func_77973_b()).setRod(wand, ConfigItems.WAND_ROD_SILVERWOOD);
+            ((thaumcraft.common.items.wands.ItemWandCasting) wand.func_77973_b()).setCap(wand, ConfigItems.WAND_CAP_THAUMIUM);
+            check(tooltip(wand).contains(StatCollector.func_74837_a("thaumicdabblery.wand.potency", 3)), "assembled wand shows innate Potency with its cap");
+            ItemStack voidWand = new ItemStack(ConfigItems.itemWandCasting);
+            ((thaumcraft.common.items.wands.ItemWandCasting) voidWand.func_77973_b()).setRod(voidWand, ConfigItems.WAND_ROD_GREATWOOD);
+            ((thaumcraft.common.items.wands.ItemWandCasting) voidWand.func_77973_b()).setCap(voidWand, ConfigItems.WAND_CAP_VOID);
+            check(contains(tooltip(voidWand), "10 ticks"), "assembled wand shows its cap regeneration");
+        } finally {
+            regen.run();
+            paired.run();
+            general.run();
+        }
+        check(!tooltip(ConfigItems.WAND_CAP_THAUMIUM.getItem()).contains(bonus), "undo removes the cap tooltip");
     }
 
     private void disabledRegenerationTooltips() {

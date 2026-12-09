@@ -5,6 +5,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.thaumicdabblery.api.WandCapHooks;
 import org.fentanylsolutions.thaumicdabblery.feature.wandcomponents.WandComponentStatsFeature;
 import org.fentanylsolutions.thaumicdabblery.feature.wandcomponents.WandComponentStatsRegistry;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import thaumcraft.api.wands.IWandRodOnUpdate;
+import thaumcraft.api.wands.WandCap;
 import thaumcraft.common.items.wands.ItemWandCasting;
 
 @Mixin(ItemWandCasting.class)
@@ -30,10 +32,13 @@ public abstract class MixinItemWandCastingStats {
     private void thaumicdabblery$potency(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
         if (!WandComponentStatsFeature.isEnabled()) return;
         ItemWandCasting wand = (ItemWandCasting) (Object) this;
+        if (wand.getFocus(stack) == null) return;
+        int potency = cir.getReturnValueI();
         Integer levels = WandComponentStatsRegistry.getPotency(stack);
-        if (levels != null && wand.getFocus(stack) != null) {
-            cir.setReturnValue(cir.getReturnValueI() - (wand.hasRunes(stack) ? 1 : 0) + levels);
-        }
+        if (levels != null) potency += levels - (wand.hasRunes(stack) ? 1 : 0);
+        Integer cap = WandComponentStatsRegistry.getCapPotency(stack);
+        if (cap != null) potency = Math.max(0, potency + cap);
+        if (potency != cir.getReturnValueI()) cir.setReturnValue(potency);
     }
 
     @Redirect(
@@ -52,6 +57,9 @@ public abstract class MixinItemWandCastingStats {
         CallbackInfo ci) {
         if (!world.isRemote && entity instanceof EntityPlayer) {
             WandComponentStatsRegistry.tick(stack, (EntityPlayer) entity);
+            WandCap cap = WandComponentStatsRegistry.explicitCap(stack);
+            IWandRodOnUpdate update = cap == null ? null : WandCapHooks.getOnUpdate(cap.getTag());
+            if (update != null) update.onUpdate(stack, (EntityPlayer) entity);
         }
     }
 }
