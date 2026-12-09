@@ -53,7 +53,7 @@ Raw logs and screenshots from this run are in `/tmp/td-creature-test/` on the de
 
 ## Custom creature transformations
 
-Compile `CreatureInfusionChecks.java`, `CustomCreatureChecks.java` and `CreatureBreachChecks.java` with either
+Compile `CreatureInfusionChecks.java`, `CustomCreatureChecks.java`, `CreatureBreachChecks.java` and `CreatureTargetChecks.java` with either
 `CustomCreatureServerProbe.java` or `CustomCreatureClientProbe.java`. Use the same production classpath,
 Horizons jar and four ModTweaker/addon combinations described above. These probes include the native
 recipe-editing regression checks. Their optional `after:tc4tweak` dependency ensures TC4Tweaks has initialized
@@ -106,6 +106,12 @@ and explosion strengths intentionally log script errors without replacing the ex
 Blacklist checks cover duplicate declarations, exact species versus subclasses, native upgrades (including
 Loyalty), native/custom transformations, next-match selection, recipe replacement/restoration, and reload undo.
 A rejected recipe must leave its pedestal ingredient untouched.
+
+`CreatureTargetChecks.java` covers Horizons' native target rules, including its reversed class-ban test (Slimes
+excluded through Magma Cubes, a registered Ghast subclass accepted), script validation matching them, and
+`allowTarget`: exact species only, vat and Infusion Cheat item, native upgrades on allowed Ghasts and Zombies,
+scripted transformations of allowed inputs, invalid IDs, and reload undo. Production IC2 2.2.828 is required for
+CraftTweaker 3.4.8 item brackets in these scripts.
 
 Breach checks assemble the actual multiblock through Horizons' construction code and complete native crafting
 cycles. Forge explosion and entity-spawn events assert that the controller/slaves and both water blocks are gone

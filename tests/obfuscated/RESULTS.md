@@ -1541,3 +1541,22 @@ Thaumic Horizons 1.9.2 has the same vat and item renderers. Server-side effigy p
 client rendering only.
 
 Evidence: `~/.local/share/mc-harness/instances/td-effigy-{plain,mt}/run/client-java25/effigy-*.png` and logs.
+
+## Creature infusion target exclusions, 2026-12-09
+
+Report: Horizons excludes some mobs, and mobs based on them, from creature infusion. `TileVat.isValidInfusionTarget`
+uses `instanceof` for golems, Thaumcraft golems, merchants, NPCs and undead, and tests `classBanList` in reverse
+(`entity.getClass().isAssignableFrom(banned)`): Ghast, Enderman, Witch, Blaze, Magma Cube, Pech and Wisp plus their
+superclasses (plain Slime) are excluded, while subclasses and the `ITaintedMob` entry are not. Dabblery's script
+validation had tested the list the other way round; it now mirrors Horizons. `CreatureInfusion.allowTarget(mob)`
+opts exact species in for the vat, recipe selection (native upgrades included for allowed undead), script inputs and
+the Infusion Cheat item, with reload undo.
+
+Production jar SHA-256: `187372089c3d46ca04977ce6f588f9b49a5e7ec4f83f5af322006a233730553f`. `spotlessApply build` passed.
+`CustomCreatureServerProbe` with the new `CreatureTargetChecks` passed **14,594 checks** on obfuscated Forge 1614 /
+Java 8 servers with Thaumcraft 4.2.3.5, Thaumic Horizons 1.8.24, CraftTweaker 3.4.8 and IC2 2.2.828, once with GTNH
+ModTweaker 0.14.0 and once with CurseForge 0.9.6. No mixin errors. The first attempt lacked IC2, so item brackets
+did not resolve and the existing base checks failed before reaching the new ones.
+
+Not rerun: client probes and the TC4Tweaks/Salis Arcana combinations, which this change does not touch.
+Evidence: session scratchpad `srv/creature-{014,096}/console.log` and `logs/fml-server-latest.log`.

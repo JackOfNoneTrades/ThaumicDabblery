@@ -64,8 +64,8 @@ public abstract class MixinTileVatCreatureRecipes implements CustomCreatureRecip
     }
 
     @Inject(method = "isValidInfusionTarget", at = @At("RETURN"), cancellable = true, require = 1)
-    private void thaumicdabblery$allowScriptedUndead(CallbackInfoReturnable<Boolean> ci) {
-        if (!ci.getReturnValue() && CustomCreatureRecipe.acceptsUndead(((TileVat) (Object) this).getEntityContained()))
+    private void thaumicdabblery$allowScriptedTargets(CallbackInfoReturnable<Boolean> ci) {
+        if (!ci.getReturnValue() && CustomCreatureRecipe.acceptsTarget(((TileVat) (Object) this).getEntityContained()))
             ci.setReturnValue(true);
     }
 

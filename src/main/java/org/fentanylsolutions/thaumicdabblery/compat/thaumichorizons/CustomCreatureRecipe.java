@@ -7,6 +7,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
@@ -35,6 +36,8 @@ public final class CustomCreatureRecipe extends CreatureInfusionRecipe {
 
     public static final String OUTPUT_LABEL = "thaumicdabblery:creature";
     private static final Map<CreatureInfusionRecipe, Set<Class<?>>> BLACKLIST = new IdentityHashMap<>();
+    /** Exact species scripts opted in despite Horizons' native target exclusions. */
+    private static final Set<Class<?>> ALLOWED_TARGETS = new HashSet<>();
     private final String outputEntity;
     private final NBTTagCompound inputNBT, outputNBT;
     private final float breachPower;
@@ -48,6 +51,18 @@ public final class CustomCreatureRecipe extends CreatureInfusionRecipe {
         if (recipe == null) return;
         if (types.isEmpty()) BLACKLIST.remove(recipe);
         else BLACKLIST.put(recipe, new HashSet<>(types));
+    }
+
+    public static boolean allowTarget(Class<?> type) {
+        return ALLOWED_TARGETS.add(type);
+    }
+
+    public static void forgetTarget(Class<?> type) {
+        ALLOWED_TARGETS.remove(type);
+    }
+
+    public static boolean allowedTarget(Entity entity) {
+        return entity instanceof EntityLiving && ALLOWED_TARGETS.contains(entity.getClass());
     }
 
     public CustomCreatureRecipe(String research, Class<? extends EntityLiving> input, String output, int instability,
@@ -133,8 +148,8 @@ public final class CustomCreatureRecipe extends CreatureInfusionRecipe {
         Class<?> type = (Class<?>) EntityList.stringToClassMapping.get(id);
         if (type == null || !EntityLiving.class.isAssignableFrom(type) || Modifier.isAbstract(type.getModifiers()))
             throw new IllegalArgumentException("Unknown or unsupported creature entity: " + id);
-        if (input && isExcludedInput(type))
-            throw new IllegalArgumentException("Horizons forbids this vat input: " + id);
+        if (input && isExcludedInput(type)) throw new IllegalArgumentException(
+            "Horizons forbids this vat input: " + id + "; use CreatureInfusion.allowTarget first to permit it");
         try {
             type.getConstructor(World.class);
         } catch (NoSuchMethodException e) {
@@ -143,12 +158,21 @@ public final class CustomCreatureRecipe extends CreatureInfusionRecipe {
         return (Class<? extends EntityLiving>) type;
     }
 
+    /**
+     * Mirrors TileVat.isValidInfusionTarget. Horizons tests its class ban list in reverse: listed mobs and their
+     * superclasses are excluded (Slime through Magma Cube), while subclasses and interface entries are not.
+     */
     private static boolean isExcludedInput(Class<?> type) {
+        if (ALLOWED_TARGETS.contains(type)) return false;
         if (EntityGolem.class.isAssignableFrom(type) || EntityGolemBase.class.isAssignableFrom(type)
             || IMerchant.class.isAssignableFrom(type)
             || INpc.class.isAssignableFrom(type)) return true;
-        for (Class<?> banned : ThaumicHorizons.classBanList) if (banned.isAssignableFrom(type)) return true;
+        for (Class<?> banned : ThaumicHorizons.classBanList) if (type.isAssignableFrom(banned)) return true;
         return false;
+    }
+
+    public static boolean acceptsTarget(EntityLivingBase entity) {
+        return allowedTarget(entity) || acceptsUndead(entity);
     }
 
     public static boolean acceptsUndead(EntityLivingBase entity) {
@@ -162,8 +186,9 @@ public final class CustomCreatureRecipe extends CreatureInfusionRecipe {
     public static CreatureInfusionRecipe findRecipe(EntityLivingBase entity, ArrayList<ItemStack> components,
         EntityPlayer player) {
         if (entity == null) return null;
-        boolean undead = entity.getCreatureAttribute() == EnumCreatureAttribute.UNDEAD;
-        // Opening the vat to scripted undead must not enable native upgrades on undead mobs.
+        // Opening the vat to scripted undead must not enable native upgrades on undead mobs, unless the species
+        // was allowed as a target.
+        boolean undead = entity.getCreatureAttribute() == EnumCreatureAttribute.UNDEAD && !allowedTarget(entity);
         if (undead && !acceptsUndead(entity)) return null;
         NBTTagCompound actual = null;
         for (CreatureInfusionRecipe recipe : ThaumicHorizons.critterRecipes) {

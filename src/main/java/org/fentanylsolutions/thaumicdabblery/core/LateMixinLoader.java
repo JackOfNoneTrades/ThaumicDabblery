@@ -181,6 +181,7 @@ public class LateMixinLoader implements ILateMixinLoader {
         }
         if (loadedMods.contains("ThaumicHorizons")) {
             mixins.add("thaumichorizons.MixinTileVatCreatureRecipes");
+            mixins.add("thaumichorizons.MixinItemInfusionCheatTargets");
             mixins.add("thaumichorizons.MixinTileSoulBeaconSkin");
             mixins.add("thaumichorizons.MixinTileVatEffigySkin");
             mixins.add("thaumichorizons.MixinTileVatFacing");

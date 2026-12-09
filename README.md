@@ -20,6 +20,7 @@
     * Reload-safe Thaumonomicon tab ordering, including compatibility with TC4Tweaks
     * Focal Manipulator upgrade path customization
     * Thaumic Horizons player and creature vat recipe modification, custom mob transformations and configurable Thaumonomicon display items
+    * Per-species exceptions to Thaumic Horizons' built-in infusion target exclusions (golems, villagers, undead, Ghasts, Pechs and others)
 * Scripted head/body tracking for vat creatures and effigies, with configurable item-frame rotation controls
 * Scripted Planar Vortex item and creature recipes, with NBT support and native recipe removal
 * Scripted Osmotic Enchanter enchantments, vis costs, icons and research requirements, with paginated selection

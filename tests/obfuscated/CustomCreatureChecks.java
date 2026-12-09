@@ -43,7 +43,7 @@ public final class CustomCreatureChecks {
  }
  public CreatureInfusionRecipe current(String key)throws Exception{return base.recipe(key);}
  public EntityInfusionProperties props(EntityLivingBase e)throws Exception{return (EntityInfusionProperties)e.getClass().getMethod("getExtendedProperties",String.class).invoke(e,"CreatureInfusion");}
- private TileVat vat(WorldServer world,EntityLiving source,String item){
+ TileVat vat(WorldServer world,EntityLiving source,String item){
   TileVat vat=new TileVat();vat.func_145834_a(world);vat.field_145851_c=0;vat.field_145848_d=100;vat.field_145849_e=0;vat.setEntityContained(source);
   world.func_147465_d(2,99,0,ConfigBlocks.blockStoneDevice,1,3);((TilePedestal)world.func_147438_o(2,99,0)).func_70299_a(0,stack(item));return vat;
  }
@@ -90,6 +90,7 @@ public final class CustomCreatureChecks {
    base.script(demo()+CreatureInfusionChecks.remove("custom:pigman")+"mods.thaumcraft.Research.clearPages(\""+RESEARCH+"\");\n"+CreatureInfusionChecks.set("custom:pigman","",0,"","<minecraft:cookie>"));check(ResearchCategories.getResearch(RESEARCH).getPages().length==0,"custom redefinition respects cleared pages");
    base.script(add("custom:failure","","Pig","PigZombie","cookie"));TileVat failure=vat(world,new EntityPig(world),"cookie");start(failure,world,player);EntityLivingBase retained=failure.getEntityContained();((NBTTagCompound)get(failure,"recipeOutput")).func_74778_a("entity","MissingAfterSave");complete(failure,world);check(failure.getEntityContained()==retained,"unavailable saved output preserves source without crashing");
    new CreatureBreachChecks(this,world).run();
+   new CreatureTargetChecks(this,world).run();
    base.script("");check(base.entries().size()==30&&ThaumicHorizons.critterRecipes.size()==natives&&((List<?>)get(CreatureInfusionZen.class,"SLOTS")).size()==slots,"reload leaves no custom registry or page slots");check(((Map<?,?>)get(CreatureInfusionZen.class,"MANAGED_PAGES")).isEmpty(),"reload releases page snapshots");
   }finally{base.script("");world.func_147468_f(2,99,0);checks+=base.checks;}
  }

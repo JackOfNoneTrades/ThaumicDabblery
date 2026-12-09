@@ -243,6 +243,46 @@ public final class CreatureInfusionZen {
         });
     }
 
+    /** Lets one exact species receive creature infusions despite Horizons' native exclusions. */
+    @ZenMethod
+    public static void allowTarget(String mob) {
+        Class<?> type = CustomCreatureRecipe.requireMob(mob, false);
+        MineTweakerAPI.apply(new IUndoableAction() {
+
+            private boolean added;
+
+            @Override
+            public void apply() {
+                added = CustomCreatureRecipe.allowTarget(type);
+            }
+
+            @Override
+            public void undo() {
+                if (added) CustomCreatureRecipe.forgetTarget(type);
+            }
+
+            @Override
+            public boolean canUndo() {
+                return true;
+            }
+
+            @Override
+            public String describe() {
+                return "Allowing creature infusions for " + mob;
+            }
+
+            @Override
+            public String describeUndo() {
+                return "Restoring Horizons' creature infusion exclusion for " + mob;
+            }
+
+            @Override
+            public Object getOverrideKey() {
+                return null;
+            }
+        });
+    }
+
     @ZenMethod
     public static void addPage(String research, String key, IItemStack inputIcon, IItemStack outputIcon) {
         Entry entry = requireEntry(key);
