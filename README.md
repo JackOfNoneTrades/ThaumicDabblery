@@ -35,6 +35,7 @@
 * Single-player Thaumonomicon editor with drag placement, parent editing, cross-tab moves and swaps, properties, deletion, undo/redo and compact script saving through `/td edit`
 * Operator command `/td scanall [player]` to complete item/entity scans, discover aspects and reveal scan-dependent research without awarding research points
 * Configurable minimum Vis cost for casting and crafting, including Thaumic Bases bracelets
+* Portable Hole focus opens in the direction you look from inside a block, and aims through open holes
 * Configurable champion mob whitelist/blacklist, base spawn chance and guaranteed champions
 * Scriptable Baubles Expanded slot assignments for ordinary items and existing baubles, including multiple allowed slot types and GTNH/original Witching Gadgets compatibility
 * Salis Arcana compatibility preventing wand cap/core replacement from changing Thaumic Bases and Thaumic Concilium bracelet variants

@@ -69,3 +69,5 @@ thaumicdabblery.config.feature.customWarpEvents.chance=Custom Event Chance
 
 thaumicdabblery.config.feature.witcheryRites=Witchery Rites
 thaumicdabblery.config.feature.witcheryRites.enabled=Enable Witchery Rite Scripting
+thaumicdabblery.config.feature.portableHoleAim=Portable Hole Aiming
+thaumicdabblery.config.feature.portableHoleAim.enabled=Enabled

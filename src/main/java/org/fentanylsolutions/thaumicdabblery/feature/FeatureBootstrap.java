@@ -21,6 +21,8 @@ final class FeatureBootstrap {
         FeatureManager.register(new org.fentanylsolutions.thaumicdabblery.feature.warpevents.WarpEventsFeature());
         FeatureManager.register(new org.fentanylsolutions.thaumicdabblery.feature.aurapylon.AuraPylonFeature());
         FeatureManager.register(new FocusUpgradesFeature());
+        FeatureManager
+            .register(new org.fentanylsolutions.thaumicdabblery.feature.portablehole.PortableHoleAimFeature());
         FeatureManager.register(new VisDiscountFeature());
         FeatureManager.register(new WandComponentVisDiscountFeature());
         FeatureManager.register(new WandComponentStatsFeature());

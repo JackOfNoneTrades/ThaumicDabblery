@@ -100,6 +100,7 @@ public class LateMixinLoader implements ILateMixinLoader {
             mixins.add("thaumcraft.ResearchItemAccessor");
             mixins.add("thaumcraft.MixinResearchManager");
             mixins.add("thaumcraft.MixinScanManager");
+            mixins.add("thaumcraft.MixinPortableHoleAim");
             if (FMLLaunchHandler.side()
                 .isClient()) {
                 mixins.add("thaumcraft.MixinAllScanSources");

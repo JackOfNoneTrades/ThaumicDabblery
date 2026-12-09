@@ -1560,3 +1560,29 @@ did not resolve and the existing base checks failed before reaching the new ones
 
 Not rerun: client probes and the TC4Tweaks/Salis Arcana combinations, which this change does not touch.
 Evidence: session scratchpad `srv/creature-{014,096}/console.log` and `logs/fml-server-latest.log`.
+
+## Portable Hole aiming, 2026-12-09
+
+Report: from inside a block the Portable Hole opens "just down". Thaumcraft's wand trace starts at the eyes; inside a
+solid block, `collisionRayTrace` returns the face the ray leaves through, and the focus digs away from that face,
+so the hole opens behind the player (looking up digs down). Inside an open hole, the trace stops at the hole block
+itself, which the focus refuses, while still spending vis. `portableHoleAim` (default on) uses the player's block
+and dominant look axis when the trace leaves through its face, and re-traces through open hole blocks; when nothing
+lies within reach, the focus receives no target and spends nothing.
+
+Production jar SHA-256: `2b1c848d7df18110bf00c5364eb4651a5042054785c63780351f4885d0a12800`. `spotlessApply build` passed.
+Verified on a McHarness bare client (Java 25, lwjgl3ify 3.0.39, UniMixins 0.3.1, Thaumcraft 4.2.3.5, Baubles Expanded
+2.2.21) by pressing the real use key with a Thaumium/Silverwood wand and a Portable Hole focus, reading hole blocks
+with `findblock` and wand vis with `heldnbt`:
+
+| Case | Before | After |
+| --- | --- | --- |
+| Eyes in stone, looking up | y 1-8 (down), player falls | y 8-14 (up) |
+| Eyes in stone, looking north | z 35-40 (south) | z 30-35 (north) |
+| Eyes in stone, looking east | west | east |
+| Inside an open tunnel, looking east | nothing, 9 aer/perditio spent | side tunnel x 77-80, cost of 4 blocks |
+| Outside, looking at a wall | tunnel away from the player | unchanged |
+
+With the feature disabled, the first case digs down again. Dedicated-server play was not tested; the retarget
+mirrors vanilla's eye position on each side, as Thaumcraft's own trace does.
+Evidence: session scratchpad `hole-test*-fixed.out`, `hole-off.out`, and the `td-hole` harness instance.
