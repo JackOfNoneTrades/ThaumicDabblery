@@ -680,7 +680,9 @@ worlds; an interrupted previous fixture can leave old queues at its fixed coordi
 
 
 `OsmoticChecks` / `OsmoticServerProbe` verify actual MineTweaker scripts against original Thaumic
-Tinkerer 2.5-164 and GTNH 2.12.33, each with CurseForge ModTweaker 0.9.6 and GTNH 0.14.0.
+Tinkerer 2.5-164, GTNH 2.12.33 and GTNH 2.13.6, each with CurseForge ModTweaker 0.9.6 and GTNH 0.14.0.
+GTNH 2.13.1 removed `PacketTile`: its enchanter packets carry no position and act on the open container,
+so 2.13.x covers the second packet layout. The log names the detected layout.
 Compile the fixtures against the original Tinkerer jar and the obfuscated runtime classpath; register
 the synthetic enchantments/research in post-init before loading scripts. Require
 `TD_OSMOTIC_SERVER_PASS`. Coverage includes native level scaling, exact overrides, research checks,
@@ -697,7 +699,8 @@ cancelling a running job.
 and second pages, real selection/start packets, malformed and research-locked selections, recipe
 removal while the GUI remains open, native crafting completion and synchronized wand payment.
 It also empties/refills the inserted wand to check Start availability, the missing-vis tooltip,
-and rejection of a direct unaffordable start packet.
+and rejection of a direct unaffordable start packet. It builds packets with whichever constructor the
+installed Tinkerer has.
 Screenshots: `osmotic-page-1.png`, `osmotic-page-2.png`, and `osmotic-selected.png`.
 Use fresh disposable worlds. The remote fixture counts server player-tick events to open the GUI;
 matching an exact `ticksExisted` value can miss the event on these runtimes.

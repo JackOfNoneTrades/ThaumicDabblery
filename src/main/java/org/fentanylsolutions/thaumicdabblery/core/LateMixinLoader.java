@@ -169,8 +169,13 @@ public class LateMixinLoader implements ILateMixinLoader {
         }
         if (loadedMods.contains("ThaumicTinkerer")) {
             mixins.add("thaumictinkerer.MixinTileEnchanter");
-            mixins.add("thaumictinkerer.MixinPacketEnchanterAddEnchant");
-            mixins.add("thaumictinkerer.MixinPacketEnchanterStartWorking");
+            if (hasTinkererPacketTile()) {
+                mixins.add("thaumictinkerer.MixinPacketEnchanterAddEnchant");
+                mixins.add("thaumictinkerer.MixinPacketEnchanterStartWorking");
+            } else {
+                mixins.add("thaumictinkerer.MixinPacketEnchanterAddEnchantContainer");
+                mixins.add("thaumictinkerer.MixinPacketEnchanterStartWorkingContainer");
+            }
             if (FMLLaunchHandler.side()
                 .isClient()) mixins.add("thaumictinkerer.MixinGuiEnchanting");
         }
@@ -254,6 +259,24 @@ public class LateMixinLoader implements ILateMixinLoader {
             return found[0];
         } catch (IOException exception) {
             throw new IllegalStateException("Could not inspect Witching Gadgets bauble layout", exception);
+        }
+    }
+
+    /** GTNH Tinkerer 2.13.1 removed PacketTile; enchanter packets now act on the player's open container. */
+    private static boolean hasTinkererPacketTile() {
+        String resource = "thaumic/tinkerer/common/network/packet/PacketEnchanterAddEnchant.class";
+        try (InputStream input = Launch.classLoader.getResourceAsStream(resource)) {
+            if (input == null) {
+                throw new IllegalStateException("Could not inspect Thaumic Tinkerer enchanter packet bytecode");
+            }
+
+            boolean found = "thaumic/tinkerer/common/network/packet/PacketTile"
+                .equals(new ClassReader(input).getSuperName());
+            ThaumicDabblery.LOG
+                .info("Detected {} Thaumic Tinkerer enchanter packet layout", found ? "PacketTile" : "open-container");
+            return found;
+        } catch (IOException exception) {
+            throw new IllegalStateException("Could not inspect Thaumic Tinkerer enchanter packet bytecode", exception);
         }
     }
 

@@ -1497,3 +1497,28 @@ visually reviewed.
 Limits: a development-environment run was not performed. Cycling-page outputs are not indexed by TC4Tweaks'
 item search, as for Thaumcraft's own array pages. Recipe matching ignores stack sizes in the output list.
 Evidence: session scratchpad `td-cycling/{srv,cli,remote}-*/result.log` and `cli-*/screenshots/cycling-*.png`.
+
+## Osmotic Enchanter with GTNH Thaumic Tinkerer 2.13.x, 2026-12-09
+
+Report: GTNH Thaumic Tinkerer 2.13.1+ dropped `PacketTile`, so `MixinPacketEnchanterAddEnchant` and
+`MixinPacketEnchanterStartWorking` failed validation at startup and were skipped. The late loader now reads the
+superclass of `PacketEnchanterAddEnchant` and applies the open-container variants on 2.13.1+.
+
+Production jar SHA-256: `7299834f8a2e240b688f1d6fd91457d630804b820bb643ae97907abd4dbd713e`.
+`spotlessApply build` passed. Dedicated servers: obfuscated Forge 1614, Java 8, Thaumcraft 4.2.3.5,
+CraftTweaker 3.4.8, Baubles Expanded 2.2.21, UniMixins 0.3.1. Remote clients: McHarness bare instances on
+Java 25 with lwjgl3ify 3.0.39 and UniMixins 0.3.1.
+
+| Thaumic Tinkerer | Layout logged | ModTweaker | Server checks | Remote checks |
+| --- | --- | --- | --- | --- |
+| Original 2.5-164 | PacketTile | 0.9.6 and 0.14.0 | 69 each | 28 each |
+| GTNH 2.12.33 | PacketTile | 0.9.6 and 0.14.0 | 69 each | 28 each |
+| GTNH 2.13.6 | open-container | 0.9.6 and 0.14.0 | 69 each | 28 each |
+
+No mixin errors on either side in any run. The 0.1.4 code on 2.13.6 reproduced the reported errors on both
+sides; its remote run then failed after 14 checks, because Tinkerer's own handler threw
+`ArrayIndexOutOfBoundsException: -999` on the malformed selection and the client was disconnected.
+Screenshots of both packet layouts were inspected.
+
+Evidence: session scratchpad `srv/{server,demo}-*/logs/fml-server-latest.log`, `remote-batch.log`, and
+`~/.local/share/mc-harness/instances/td-osm-*/run/client-java25/{logs,screenshots}`.
