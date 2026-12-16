@@ -42,7 +42,8 @@ public class CommonProxy {
             org.fentanylsolutions.thaumicdabblery.feature.planarvortex.VortexFeedback.initialize();
             org.fentanylsolutions.thaumicdabblery.feature.vatfacing.VatFacingNetwork.initialize();
         }
-        if (Loader.isModLoaded("MineTweaker3") && Loader.isModLoaded("modtweaker2")) {
+        if (Loader.isModLoaded("Thaumcraft") && Loader.isModLoaded("MineTweaker3")
+            && Loader.isModLoaded("modtweaker2")) {
             ResearchTabsZen.register();
             FurnacePagesZen.register();
             ConstructPagesZen.register();
@@ -71,7 +72,7 @@ public class CommonProxy {
 
     public void serverStarting(FMLServerStartingEvent event) {
         FeatureManager.serverStarting(event);
-        event.registerServerCommand(new ScanAllCommand());
+        if (Loader.isModLoaded("Thaumcraft")) event.registerServerCommand(new ScanAllCommand());
         if (Loader.isModLoaded("MineTweaker3") && Loader.isModLoaded("modtweaker2")
             && Loader.isModLoaded("ThaumicHorizons")) CreatureInfusionZen.registerCommand();
     }

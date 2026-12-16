@@ -54,10 +54,11 @@ public class ClientProxy extends CommonProxy {
             EffigySkinClient.register();
             org.fentanylsolutions.thaumicdabblery.feature.planarvortex.VortexFeedbackClient.register();
         }
+        WitcheryBranchFeature.registerClientHandler();
+        if (!Loader.isModLoaded("Thaumcraft")) return;
         ScanAllSources.register();
         VisDiscountTooltipHandler.register();
         WandComponentStatsTooltipHandler.register();
-        WitcheryBranchFeature.registerClientHandler();
         if (Loader.isModLoaded("MineTweaker3") && Loader.isModLoaded("modtweaker2")) {
             ResearchTabOrderClientHandler.register();
             ResearchEditorClient.register();

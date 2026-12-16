@@ -13,7 +13,7 @@
     "logoFile": "assets/${modId}/logo.png",
     "screenshots": [],
     "parent": "",
-    "requiredMods": ["Thaumcraft"],
+    "requiredMods": [],
     "dependencies": ["Thaumcraft"],
     "dependants": [],
     "useDependencyInformation": false

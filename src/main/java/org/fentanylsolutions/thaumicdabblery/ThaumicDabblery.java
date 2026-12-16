@@ -17,7 +17,7 @@ import cpw.mods.fml.common.event.FMLServerStartingEvent;
     version = Tags.VERSION,
     name = ThaumicDabblery.MODNAME,
     acceptedMinecraftVersions = "[1.7.10]",
-    dependencies = "required-after:Thaumcraft@[4.2.3.5,);after:MineTweaker3;after:modtweaker2;after:contenttweaker;"
+    dependencies = "after:Thaumcraft@[4.2.3.5,);after:MineTweaker3;after:modtweaker2;after:contenttweaker;"
         + "after:witchery;after:ThaumicHorizons;after:ThaumicTinkerer;after:gadomancy",
     guiFactory = ThaumicDabblery.MODGROUP + "." + ThaumicDabblery.MODID + ".gui.GuiFactory",
     customProperties = { @Mod.CustomProperty(k = "license", v = "CC BY 4.0"),
