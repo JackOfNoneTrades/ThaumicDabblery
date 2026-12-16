@@ -40,6 +40,7 @@ public final class EffigySkinChecks {
   check(bindingB.matches(vat),"other player remains bound to original");
   NBTTagCompound nativeData=new NBTTagCompound();nativeData.func_74757_a("soulBeacon",true);nativeData.func_74783_a("soulBeaconCoords",new int[]{40,101,0});nativeData.func_74768_a("soulBeaconDim",w.field_73011_w.field_76574_g+1);
   check(!EffigySkinNetwork.Binding.from(nativeData).matches(vat),"dimension is part of cosmetic binding");
+  NBTTagCompound flagless=new NBTTagCompound();flagless.func_74783_a("soulBeaconCoords",new int[]{40,101,0});flagless.func_74768_a("soulBeaconDim",w.field_73011_w.field_76574_g);check(EffigySkinNetwork.Binding.from(flagless).matches(vat),"binding without the soulBeacon flag (Horizons 1.8.30, 1.9.2+)");
   nativeData.func_74783_a("soulBeaconCoords",new int[]{40});check(!EffigySkinNetwork.Binding.from(nativeData).matches(vat),"malformed binding coordinates are ignored");
   io.netty.buffer.ByteBuf bytes=Unpooled.buffer();bindingB.toBytes(bytes);check(bytes.readableBytes()==17,"small bound-player packet");EffigySkinNetwork.Binding decoded=new EffigySkinNetwork.Binding();decoded.fromBytes(bytes);check(decoded.matches(vat),"network binding roundtrip");bytes.release();
   bytes=Unpooled.buffer();new EffigySkinNetwork.Binding().toBytes(bytes);check(bytes.readableBytes()==1,"unbound packet clears previous binding");decoded.fromBytes(bytes);check(!decoded.matches(vat),"unbound packet roundtrip");bytes.release();

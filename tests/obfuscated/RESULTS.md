@@ -1608,3 +1608,20 @@ No mixin errors. The client probe first ran on a Java 25 harness client and fail
 it forces Ctrl through LWJGL 2's `keyDownBuffer`, which lwjgl3ify does not have. Not run this time: original Thaumic
 Bases, Salis Arcana v2.6.0 and the other addon combinations of the full matrix.
 Evidence: session scratchpad `srv/wand-*/console.log` and `wandclient/logs/fml-client-latest.log`.
+
+## Corpse Effigy skins with Thaumic Horizons 1.8.30 and 1.9.2+, 2026-12-16
+
+Horizons commit 583b3f5 ("Fix soul beacon and amulet mirror", in 1.8.30 and 1.9.2+) stopped setting the player's
+`soulBeacon` flag and checks `soulBeaconDim` instead. `EffigySkinNetwork.Binding.from` required the flag, so every
+binding read as unbound: `EffigySkins.inherit` cleared the vat's identity and revived effigies fell back to
+Horizons' default look. `Binding.from` now accepts either form. `EffigySkinChecks` gained a flagless binding check.
+
+`EffigySkinServerProbe` on a production Forge 1.7.10 server (Thaumcraft 4.2.3.5, Baubles Expanded 2.2.23):
+the released f8b2515-snapshot jar with Horizons 1.9.3 failed at "native binding unchanged" (the real
+`TileSoulBeacon.activate`). The fixed jar passed **38 checks** with Horizons 1.8.24, 1.8.30 and 1.9.3, and with
+1.9.3 plus CraftTweaker 3.4.8 and GTNH ModTweaker 0.14.0 or CurseForge ModTweaker2 0.9.6.
+`EffigySkinClientProbe` passed 22 checks with Horizons 1.9.3; `effigy-*.png` were inspected.
+TC4Tweaks/Salis Arcana runs were not repeated; the change touches only binding NBT parsing.
+
+Evidence: `run/effigy-server/` (`run-probe.sh HORIZONS_VERSION TD_JAR [extra jars]`) and
+`~/.local/share/mc-harness/instances/td-effigy-plain/run/client-java25/effigy-*.png`.

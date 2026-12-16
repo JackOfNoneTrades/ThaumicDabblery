@@ -110,7 +110,8 @@ public final class EffigySkinNetwork {
         public static Binding from(NBTTagCompound data) {
             Binding result = new Binding();
             int[] coords = data.getIntArray("soulBeaconCoords");
-            result.bound = data.getBoolean("soulBeacon") && coords.length == 3;
+            // Horizons 1.8.30 and 1.9.2 dropped the soulBeacon flag and check for soulBeaconDim instead.
+            result.bound = (data.getBoolean("soulBeacon") || data.hasKey("soulBeaconDim")) && coords.length == 3;
             if (result.bound) {
                 result.dimension = data.getInteger("soulBeaconDim");
                 result.x = coords[0];
