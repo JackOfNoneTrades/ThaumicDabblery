@@ -43,7 +43,9 @@ public abstract class MixinPrimalScan {
     @Inject(method = "isValidScanTarget", at = @At("RETURN"), cancellable = true)
     private static void td$rescan(EntityPlayer player, ScanResult scan, String prefix,
         CallbackInfoReturnable<Boolean> cir) {
-        if (!ScanAll.covers(player, scan) && !cir.getReturnValueZ()
+        // Null when nothing scannable is in view, such as a block without an item
+        if (scan != null && !ScanAll.covers(player, scan)
+            && !cir.getReturnValueZ()
             && ScanManager.hasBeenScanned(player, scan)
             && PrimalDiscovery.hasUnknownAspect(player, scan)
             && ScanManager.validScan(ScanManager.getScanAspects(scan, player.worldObj), player))

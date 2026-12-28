@@ -34,7 +34,8 @@ public abstract class MixinScanManager {
             cir.setReturnValue(false);
             return;
         }
-        if (!cir.getReturnValueZ() && ResearchScanGatesFeature.isEnabled()
+        if (scan != null && !cir.getReturnValueZ()
+            && ResearchScanGatesFeature.isEnabled()
             && ScanManager.hasBeenScanned(player, scan)
             && ScanGateRegistry.hasIncompleteRequirement(player, scan)) {
             cir.setReturnValue(true);
