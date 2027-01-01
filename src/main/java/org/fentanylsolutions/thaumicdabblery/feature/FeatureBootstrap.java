@@ -1,5 +1,6 @@
 package org.fentanylsolutions.thaumicdabblery.feature;
 
+import org.fentanylsolutions.thaumicdabblery.feature.auranodes.AuraNodeGenerationFeature;
 import org.fentanylsolutions.thaumicdabblery.feature.customaspects.CustomAspectsFeature;
 import org.fentanylsolutions.thaumicdabblery.feature.focusupgrades.FocusUpgradesFeature;
 import org.fentanylsolutions.thaumicdabblery.feature.itemstats.ThaumcraftItemStatsFeature;
@@ -22,6 +23,7 @@ final class FeatureBootstrap {
             FeatureManager.register(new org.fentanylsolutions.thaumicdabblery.feature.champions.ChampionMobsFeature());
         FeatureManager.register(new org.fentanylsolutions.thaumicdabblery.feature.baubles.BaubleSlotsFeature());
         if (thaumcraft) {
+            FeatureManager.register(new AuraNodeGenerationFeature());
             FeatureManager.register(new CustomAspectsFeature());
             FeatureManager.register(new org.fentanylsolutions.thaumicdabblery.feature.warpevents.WarpEventsFeature());
             FeatureManager.register(new org.fentanylsolutions.thaumicdabblery.feature.aurapylon.AuraPylonFeature());

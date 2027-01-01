@@ -1625,3 +1625,15 @@ TC4Tweaks/Salis Arcana runs were not repeated; the change touches only binding N
 
 Evidence: `run/effigy-server/` (`run-probe.sh HORIZONS_VERSION TD_JAR [extra jars]`) and
 `~/.local/share/mc-harness/instances/td-effigy-plain/run/client-java25/effigy-*.png`.
+
+## Aura node generation, 2027-01-01
+
+Forge 1614 dedicated servers with Java 8, Thaumcraft 4.2.3.5, CraftTweaker 3.4.8 and UniMixins
+0.3.1 passed 59 checks each with GTNH ModTweaker 0.14.0 and CurseForge ModTweaker 0.9.6,
+both alone and with TC4Tweaks 1.5.47 and Salis Arcana 1.1.71-GTNH. A separate startup check
+loaded a Nether blacklist with both optional filters enabled from disk. Without Thaumcraft,
+the server started and omitted the category.
+
+The probes exercised wild generation and regeneration, totems, hilltop stones, Silverwoods
+and direct node creation. Mounds, rings and vanilla scattered structures were checked by
+inspecting the production generation paths. No client or GUI checks were run.

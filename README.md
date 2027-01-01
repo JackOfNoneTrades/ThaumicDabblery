@@ -38,6 +38,7 @@
 * Configurable minimum Vis cost for casting and crafting, including Thaumic Bases bracelets
 * Portable Hole focus opens in the direction you look from inside a block, and aims through open holes
 * Configurable champion mob whitelist/blacklist, base spawn chance and guaranteed champions
+* [Aura node dimension whitelist and blacklist](https://github.com/JackOfNoneTrades/ThaumicDabblery/wiki/Aura-Node-Generation) with separate options for Thaumcraft structures and natural Silverwoods
 * Scriptable Baubles Expanded slot assignments for ordinary items and existing baubles, including multiple allowed slot types and GTNH/original Witching Gadgets compatibility
 * Salis Arcana compatibility preventing wand cap/core replacement from changing Thaumic Bases and Thaumic Concilium bracelet variants
 * Thaumic Horizons self-infusion allowing the player to cast Witchery Mystic Branch spells using a keybind, with a creative grant item.

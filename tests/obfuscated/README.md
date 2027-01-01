@@ -145,6 +145,19 @@ CraftTweaker 3.4.8 and GTNHLib 0.11.52, with TC4Tweaks 1.5.47 / Salis Arcana 1.1
 These totals include the original creature-recipe regression suite. Logs and saved NBT are in
 `/tmp/td-vat-breach/` on the development machine. All tests require disposable worlds and scripts.
 
+## Aura node generation
+
+Compile `AuraNodeGenerationChecks.java` on the SRG-first classpath below. From a disposable server
+probe's `FMLServerStartedEvent` handler, call `new tdtest.AuraNodeGenerationChecks().run(server)`
+with the running `MinecraftServer`, then stop the server in a finally block. Use a new flat world
+with the Nether enabled and default Dabblery settings for each run. The checks change terrain
+and in-memory Thaumcraft generation settings. Require `TD_AURA_PASS` and no injection failures.
+
+Run both ModTweaker versions with and without TC4Tweaks and Salis Arcana. Forced rolls exercise
+Overworld and Nether generation and regeneration, native exclusions, direct node placement,
+both totem caps, hilltop stones, and natural versus sapling-grown Silverwoods. Check both
+metadata and tile entities to catch uninitialized nodes left inside blocks.
+
 ## Champion mobs
 
 Compile `ChampionChecks.java` with either `ChampionServerProbe.java` or `ChampionClientProbe.java` using

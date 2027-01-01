@@ -91,6 +91,8 @@ public class LateMixinLoader implements ILateMixinLoader {
             mixins.add("thaumcraft.MixinAspectCombination");
             mixins.add("thaumcraft.MixinNativePrimalCosts");
             mixins.add("thaumcraft.MixinChampionSpawns");
+            mixins.add("thaumcraft.MixinAuraNodeGeneration");
+            mixins.add("thaumcraft.MixinSilverwoodNodes");
             mixins.add("thaumcraft.MixinItemWandCasting");
             mixins.add("thaumcraft.MixinItemWandCastingStats");
             mixins.add("thaumcraft.MixinArcaneWandRecipeCost");
